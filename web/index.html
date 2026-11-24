@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>期末同行 · 复习与压力支持</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ① 顶部：身份 + 连接状态 + 重开一轮 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">同</div>
+      <div class="brand-text">
+        <h1>期末同行</h1>
+        <p>复习规划 · 课程讲解 · 一般性压力支持</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="status" id="status"><i></i><em>连接中</em></span>
+      <button class="btn ghost" id="resetBtn" type="button">重新开始</button>
+    </div>
+  </header>
+
+  <!-- ② 能力边界：一进来就说明白，不藏在设置里 -->
+  <div class="notice">
+    <span class="notice-tag">能力边界</span>
+    <span>我是 AI 学习支持工具，不是心理咨询师或医生，不做诊断与治疗。若出现自伤／伤人风险，请立即拨打 <b>120 / 110</b>，或全国心理援助热线 <b>12356</b>。</span>
+  </div>
+
+  <!-- ③ 对话区 -->
+  <main class="chat" id="chat" aria-live="polite" aria-label="对话记录">
+    <section class="welcome" id="welcome">
+      <h2>今天想先解决哪一件？</h2>
+      <p>说清楚科目、考试日期和卡住的地方，我会把任务拆到能立刻开始。</p>
+      <div class="chips">
+        <button class="chip" type="button" data-fill="我还有 5 天考高数，每天能学 2 小时，帮我拆一份能执行的复习计划">5 天高数复习计划</button>
+        <button class="chip" type="button" data-fill="用大白话讲讲置信区间是什么，讲完出一个小题考我">讲一个概念，再考我</button>
+        <button class="chip" type="button" data-fill="我最近很焦虑，看不进书，觉得自己很没用">我状态不好，学不进去</button>
+        <button class="chip" type="button" data-fill="我的错题集中在极限和级数，帮我看看先补哪块">分析我的错题</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ④ 输入区 -->
+  <form class="composer" id="composer">
+    <label class="sr-only" for="input">输入你的问题</label>
+    <textarea id="input" rows="1" maxlength="4000"
+      placeholder="写下你的问题：Enter 发送，Shift + Enter 换行"></textarea>
+    <button class="btn send" id="sendBtn" type="submit">发送</button>
+  </form>
+
+  <p class="foot">对话会发送给模型服务商，请勿输入身份证号、详细住址等敏感信息。API key 只存在后端 .env，网页源码里没有。</p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
