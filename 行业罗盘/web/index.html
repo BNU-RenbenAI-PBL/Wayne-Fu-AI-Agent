@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="行业罗盘：输入一个行业或岗位，联网检索真实数据，按 31 节框架生成带来源、带图表的行业认知与职业资格规划报告。">
+<title>傅家炜的行业罗盘</title>
+<meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
+<link rel="stylesheet" href="./style.css?v=20261215-5">
+<link rel="stylesheet" href="./map.css?v=20261215-5">
+<link rel="stylesheet" href="./theme-blue.css?v=20261215-5">
+</head>
+<body>
+
+<!-- 背景里缓慢游动的像素热带鱼：游出画面后，下一轮会重新游进来 -->
+<div class="surf-swimmers" aria-hidden="true">
+  <div class="swimmer" data-dir="right" style="--y:57%;--w:100px;--dur:58s;--delay:-12s"><img src="./sea-life/fish-clown.svg" alt=""></div>
+  <div class="swimmer" data-dir="left" style="--y:63%;--w:118px;--dur:72s;--delay:-35s"><img src="./sea-life/fish-blue.svg" alt=""></div>
+  <div class="swimmer" data-dir="right" style="--y:68%;--w:92px;--dur:50s;--delay:-22s"><img src="./sea-life/fish-yellow.svg" alt=""></div>
+  <div class="swimmer" data-dir="left" style="--y:74%;--w:88px;--dur:64s;--delay:-6s"><img src="./sea-life/fish-pink.svg" alt=""></div>
+  <div class="swimmer" data-dir="right" style="--y:80%;--w:110px;--dur:80s;--delay:-55s"><img src="./sea-life/fish-blue.svg" alt=""></div>
+  <div class="swimmer" data-dir="left" style="--y:86%;--w:96px;--dur:68s;--delay:-28s"><img src="./sea-life/fish-clown.svg" alt=""></div>
+  <div class="swimmer" data-dir="left" style="--y:92%;--w:80px;--dur:56s;--delay:-18s"><img src="./sea-life/fish-yellow.svg" alt=""></div>
+  <div class="swimmer" data-dir="right" style="--y:60%;--w:86px;--dur:46s;--delay:-3s"><img src="./sea-life/fish-pink.svg" alt=""></div>
+  <div class="swimmer" data-dir="right" style="--y:71%;--w:102px;--dur:76s;--delay:-40s"><img src="./sea-life/fish-blue.svg" alt=""></div>
+  <div class="swimmer" data-dir="left" style="--y:78%;--w:90px;--dur:62s;--delay:-50s"><img src="./sea-life/fish-clown.svg" alt=""></div>
+  <div class="swimmer" data-dir="right" style="--y:84%;--w:84px;--dur:54s;--delay:-15s"><img src="./sea-life/fish-yellow.svg" alt=""></div>
+  <div class="swimmer" data-dir="left" style="--y:90%;--w:78px;--dur:70s;--delay:-33s"><img src="./sea-life/fish-pink.svg" alt=""></div>
+</div>
+
+<div class="app" id="app">
+
+  <!-- ================= 左侧导航 ================= -->
+  <aside class="rail" id="rail">
+    <div class="rail-top">
+      <a class="brand" href="/" aria-label="行业罗盘 首页">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+          <circle cx="20" cy="20" r="12.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".32"/>
+          <path d="M26.6 13.4 22.4 22.4 13.4 26.6 17.6 17.6Z" fill="currentColor"/>
+          <circle cx="20" cy="20" r="1.9" fill="var(--paper)"/>
+        </svg>
+        <span class="brand-text">
+          <strong>行业罗盘</strong>
+          <em>Career Research Agent</em>
+        </span>
+      </a>
+
+      <button class="btn primary block" id="newRunBtn" type="button">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        新的行业调研
+      </button>
+
+      <button class="btn ghost block" id="generalChatBtn" type="button">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12v8H9l-3.5 2.5V13.5H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        通用对话
+      </button>
+
+      <button class="btn ghost block rail-map-btn" id="mapBtn" type="button">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.2 7.4 3.4l5.2 1.8 5-1.8v11.4l-5 1.8-5.2-1.8-4.9 1.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.4 3.4v11.4M12.6 5.2v11.4" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="10" cy="9.2" r="1.6" fill="currentColor"/></svg>
+        行业地图
+        <span class="rail-map-count" id="railMapCount" aria-label="已调研职业数"></span>
+      </button>
+    </div>
+
+    <nav class="rail-nav" aria-label="历史报告">
+      <div class="rail-label">
+        <span>我的报告</span>
+        <span class="rail-label-tools">
+          <button class="star-filter" id="starFilter" type="button" aria-pressed="false" title="只看标星的行业">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8l2.2 4.5 5 .7-3.6 3.5.9 4.9L10 14.1l-4.5 2.3.9-4.9L2.8 8l5-.7z" fill="currentColor"/></svg>
+            <span id="starCount">0</span>
+          </button>
+          <span class="count" id="historyCount">3</span>
+        </span>
+      </div>
+      <div class="rail-search">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="search" id="historySearch" placeholder="搜索行业或结论" autocomplete="off" aria-label="搜索历史报告">
+      </div>
+      <ul class="history" id="historyList">
+        <!-- 静态设计样例；app.js 渲染前请先清空此列表 -->
+        <li class="history-row is-starred is-active">
+          <a class="history-item" href="#"><strong>高校专职辅导员</strong><em>入口窄、稳定，学历与党员身份是门槛</em><span class="history-meta">12.06 · 16 个来源</span></a>
+          <div class="history-tools">
+            <button class="h-tool h-star" type="button" aria-pressed="true" aria-label="取消标星" title="取消标星"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8l2.2 4.5 5 .7-3.6 3.5.9 4.9L10 14.1l-4.5 2.3.9-4.9L2.8 8l5-.7z" fill="currentColor"/></svg></button>
+            <button class="h-tool h-del" type="button" aria-label="删除这份报告" title="删除这份报告"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4.6h4V6M6.2 6l.6 9.2h6.4L13.8 6M8.6 8.6v4.2M11.4 8.6v4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </li>
+        <li class="history-row">
+          <a class="history-item" href="#"><strong>中小学心理健康教师</strong><em>编制与教资是两道关，岗位在扩招</em><span class="history-meta">11.28 · 14 个来源</span></a>
+          <div class="history-tools">
+            <button class="h-tool h-star" type="button" aria-pressed="false" aria-label="标星" title="标星"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8l2.2 4.5 5 .7-3.6 3.5.9 4.9L10 14.1l-4.5 2.3.9-4.9L2.8 8l5-.7z" fill="currentColor"/></svg></button>
+            <button class="h-tool h-del" type="button" aria-label="删除这份报告" title="删除这份报告"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4.6h4V6M6.2 6l.6 9.2h6.4L13.8 6M8.6 8.6v4.2M11.4 8.6v4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </li>
+        <li class="history-row">
+          <a class="history-item" href="#"><strong>互联网产品经理</strong><em>校招收缩，实习与作品集更重要</em><span class="history-meta">11.19 · 12 个来源</span></a>
+          <div class="history-tools">
+            <button class="h-tool h-star" type="button" aria-pressed="false" aria-label="标星" title="标星"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8l2.2 4.5 5 .7-3.6 3.5.9 4.9L10 14.1l-4.5 2.3.9-4.9L2.8 8l5-.7z" fill="currentColor"/></svg></button>
+            <button class="h-tool h-del" type="button" aria-label="删除这份报告" title="删除这份报告"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4.6h4V6M6.2 6l.6 9.2h6.4L13.8 6M8.6 8.6v4.2M11.4 8.6v4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </li>
+      </ul>
+      <p class="rail-empty" id="historyEmpty">还没有报告。输入一个行业开始第一份调研。</p>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="engine-dot"><i></i><span>联网检索 · 360 / Bing / 头条</span></div>
+      <p>数据来自公开网页，每条结论标注来源与年份；生成后请回到原始出处核对。</p>
+    </div>
+  </aside>
+
+  <!-- ================= 主区域 ================= -->
+  <main class="stage" id="stage">
+
+    <header class="topbar">
+      <button class="icon-btn rail-toggle" id="railToggle" type="button" aria-label="打开菜单">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <div class="crumbs" id="crumbs">
+        <span data-view-label>新调研</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost sm top-map-btn" id="mapTopBtn" type="button" title="打开行业地图">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.2 7.4 3.4l5.2 1.8 5-1.8v11.4l-5 1.8-5.2-1.8-4.9 1.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.4 3.4v11.4M12.6 5.2v11.4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span>行业地图</span>
+        </button>
+        <span class="status" id="statusPill"><i></i><em>未连接</em></span>
+        <a class="btn ghost sm" id="exportBtn" href="#" hidden>导出 Markdown</a>
+        <button class="btn ghost sm" id="copyBtn" type="button" hidden>复制全文</button>
+      </div>
+    </header>
+
+    <!-- ---------- 视图一：首页 ---------- -->
+    <section class="view view-home" id="viewHome" data-view="home">
+      <div class="home-scroll">
+        <div class="hero">
+          <p class="eyebrow">行业认知 · 职业资格规划</p>
+          <h1 class="hero-title"><span class="hero-name">傅家炜</span><span class="hero-suffix">的行业罗盘</span></h1>
+          <p class="hero-sub">
+            先选调研范围：<strong>精确岗位</strong>深挖一个岗位，例如「高校专职辅导员」；
+            <strong>大类方向</strong>铺开一个专业能做的所有事，例如「心理学」。
+            两种都会先联网检索近三年的公开资料与招聘原文，再按 <span class="num">31</span> 节框架写成报告：
+            产业链与玩家、薪酬与门槛、资格与证书、时间线与 90 天行动。
+            赶时间也可以勾选「一页纸简报」，只保留结论、主攻/备选与下一步。
+          </p>
+
+          <form class="launch" id="launchForm" autocomplete="off">
+            <div class="mode-switch" id="modeSwitch" role="group" aria-label="调研范围">
+              <button class="mode-option is-active" type="button" data-mode="precise" aria-pressed="true">
+                <span class="mode-name">精确岗位</span>
+                <span class="mode-desc">一个具体岗位，深挖到底</span>
+              </button>
+              <button class="mode-option" type="button" data-mode="broad" aria-pressed="false">
+                <span class="mode-name">大类方向</span>
+                <span class="mode-desc">一个专业大类，铺开所有相关职业</span>
+              </button>
+            </div>
+            <label class="brief-toggle" for="briefToggle">
+              <input type="checkbox" id="briefToggle">
+              <span>
+                <strong>一页纸简报</strong>
+                <small>不写 31 节；只给结论、主攻/备选、关键依据与 90 天行动，约 1500 字</small>
+              </span>
+            </label>
+            <label class="sr-only" for="industryInput">你想了解的行业或岗位</label>
+            <div class="launch-input">
+              <svg class="launch-icon" viewBox="0 0 22 22" aria-hidden="true">
+                <circle cx="10" cy="10" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <path d="m15 15 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <input id="industryInput" name="industry" type="text" maxlength="60"
+                     placeholder="输入行业或岗位，如：高校专职辅导员" aria-describedby="launchHint">
+              <button class="btn primary" id="startBtn" type="submit">
+                开始调研
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <p class="launch-hint" id="launchHint">一次一个行业，越具体越好。「高校专职辅导员」好于「教育行业」。</p>
+          </form>
+
+          <div class="examples" id="examples" data-mode="precise">
+            <span class="examples-label">试试</span>
+            <button class="chip" type="button" data-industry="高校专职辅导员">高校专职辅导员</button>
+            <button class="chip" type="button" data-industry="中小学心理健康教师">中小学心理健康教师</button>
+            <button class="chip" type="button" data-industry="互联网产品经理">互联网产品经理</button>
+            <button class="chip" type="button" data-industry="临床心理治疗师">临床心理治疗师</button>
+            <button class="chip" type="button" data-industry="人力资源（校招方向）">人力资源（校招）</button>
+          </div>
+
+          <div class="examples" id="examplesBroad" data-mode="broad" hidden>
+            <span class="examples-label">试试</span>
+            <button class="chip" type="button" data-industry="心理学">心理学</button>
+            <button class="chip" type="button" data-industry="教育学">教育学</button>
+            <button class="chip" type="button" data-industry="新闻传播学">新闻传播学</button>
+            <button class="chip" type="button" data-industry="法学">法学</button>
+            <button class="chip" type="button" data-industry="汉语言文学">汉语言文学</button>
+            <button class="chip" type="button" data-industry="计算机科学与技术">计算机</button>
+          </div>
+
+          <details class="profile" id="profileBox">
+            <summary>
+              <span class="profile-title">补充我的情况<span class="tag tag-required">必填</span></span>
+              <span class="profile-sub">当前阶段、专业、目标城市三项必填——没有它们，报告只会写成通用科普。专业只用于判断适配度，不会替换你上面输入的调研对象；想做别的方向，直接在上面输入即可。</span>
+            </summary>
+            <div class="profile-grid">
+              <label class="field">
+                <span>当前阶段<em class="req">必填</em></span>
+                <select name="stage">
+                  <option value="">请选择</option>
+                  <option>大一</option><option>大二</option><option>大三</option><option>大四</option>
+                  <option>研一</option><option>研二</option><option>研三</option><option>已毕业</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>专业<em class="req">必填</em></span>
+                <input name="major" type="text" maxlength="40" placeholder="如：心理学">
+              </label>
+              <label class="field">
+                <span>院校层次</span>
+                <select name="school">
+                  <option value="">不填写</option>
+                  <option>部属重点（985/211）</option>
+                  <option>省属重点本科</option>
+                  <option>普通本科</option>
+                  <option>高职高专</option>
+                  <option>海外院校</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>目标城市<em class="req">必填</em></span>
+                <input name="city" type="text" maxlength="20" placeholder="如：北京 / 成都 / 不限">
+              </label>
+              <label class="field">
+                <span>毕业打算</span>
+                <select name="goal">
+                  <option value="">不填写</option>
+                  <option>保研</option><option>考研</option><option>直接就业</option>
+                  <option>考公考编</option><option>出国</option><option>还没定</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>每周可投入</span>
+                <select name="hours">
+                  <option value="">不填写</option>
+                  <option>5 小时以内</option><option>5–10 小时</option>
+                  <option>10–20 小时</option><option>20 小时以上</option>
+                </select>
+              </label>
+              <label class="field span2">
+                <span>现实约束（可选）</span>
+                <input name="constraints" type="text" maxlength="120"
+                       placeholder="如：必须回原籍 / 不接受长期出差 / 家庭经济压力大 / 身体条件限制">
+              </label>
+            </div>
+          </details>
+
+          <details class="profile" id="uploadBox">
+            <summary>
+              <span class="profile-title">我手头的资料<span class="tag">可选</span></span>
+              <span class="profile-sub">冷门岗位公开资料少，搜不到时上传你已有的文件（招聘公告、培养方案、岗位表）就能继续生成</span>
+            </summary>
+            <div class="upload-body">
+              <label class="upload-drop" id="uploadDrop">
+                <input type="file" id="uploadInput" multiple
+                       accept=".txt,.md,.csv,.json,.html,.htm" hidden>
+                <span class="upload-hint">点击选择文件，或拖到这里</span>
+                <span class="upload-sub">支持 txt / md / csv / json / html，单个不超过 2MB，最多 6 份</span>
+              </label>
+              <ul class="upload-list" id="uploadList"></ul>
+              <p class="upload-note">PDF 和 Word 请先复制内容存成 txt。资料只用于这一次生成，一小时后自动清理。</p>
+            </div>
+          </details>
+
+          <ol class="how" aria-label="工作流程">
+            <li>
+              <span class="how-num">01</span>
+              <strong>联网检索</strong>
+              <p>按框架拆出 12–18 组关键词，多引擎检索政策、招聘公告、薪酬与从业者讨论；大类模式会先拆职业族，再逐族检索。</p>
+            </li>
+            <li>
+              <span class="how-num">02</span>
+              <strong>读原文再下结论</strong>
+              <p>抓取原文正文，记录发布日期，把「事实 / 推断 / 传闻」分开标注。</p>
+            </li>
+            <li>
+              <span class="how-num">03</span>
+              <strong>成稿并画图</strong>
+              <p>按 31 节框架分节撰写，附产业链图、岗位地图、成长时间线与 90 天行动表。</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 视图二：运行中 ---------- -->
+    <section class="view view-run" id="viewRun" data-view="run" hidden>
+      <div class="run-head">
+        <div>
+          <p class="eyebrow">正在生成报告</p>
+          <h2 class="run-title" id="runTitle">高校专职辅导员</h2>
+        </div>
+        <div class="run-actions">
+          <span class="run-timer" id="runTimer">00:00</span>
+          <button class="btn ghost sm" id="stopBtn" type="button">停止</button>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true"><span id="progressBar"></span></div>
+
+      <ol class="phases" id="phaseList">
+        <li class="phase" data-phase="plan"><i></i><span>拆解行业</span><em>待开始</em></li>
+        <li class="phase" data-phase="search"><i></i><span>联网检索</span><em>待开始</em></li>
+        <li class="phase" data-phase="fetch"><i></i><span>阅读原文</span><em>待开始</em></li>
+        <li class="phase" data-phase="write"><i></i><span>分节撰写</span><em>待开始</em></li>
+        <li class="phase" data-phase="diagram"><i></i><span>绘制图表</span><em>待开始</em></li>
+        <li class="phase" data-phase="assemble"><i></i><span>装配成稿</span><em>待开始</em></li>
+      </ol>
+
+      <div class="run-grid">
+        <div class="panel log-panel">
+          <div class="panel-head"><span>Agent 实时动作</span><span class="live"><i></i>LIVE</span></div>
+          <ul class="log" id="runLog" aria-live="polite">
+            <!-- 静态设计样例；app.js 渲染前请先清空此列表 -->
+            <li><time class="log-time">12:03:41</time><span class="log-icon" data-kind="search"></span><p class="log-text">拆解出 14 组检索词：辅导员 招聘、辅导员 薪酬、教育部 43 号令、辅导员 编制 …</p></li>
+            <li><time class="log-time">12:03:44</time><span class="log-icon" data-kind="search"></span><p class="log-text">检索「高校专职辅导员 招聘 2026」：360 返回 18 条，Bing 补充 12 条</p></li>
+            <li><time class="log-time">12:03:52</time><span class="log-icon" data-kind="fetch"></span><p class="log-text">读取 moe.gov.cn · 普通高等学校辅导员队伍建设规定（4,120 字）</p></li>
+            <li><time class="log-time">12:04:03</time><span class="log-icon" data-kind="fetch"></span><p class="log-text">读取 gaoxiaojob.com · 2026 年高校辅导员招聘公告汇总</p></li>
+            <li><time class="log-time">12:04:11</time><span class="log-icon" data-kind="write"></span><p class="log-text">撰写 A1 行业定义与边界，引用 S1 · S3</p></li>
+            <li><time class="log-time">12:04:19</time><span class="log-icon" data-kind="write"></span><p class="log-text">撰写 A10 岗位地图，引用 S5 · S9</p></li>
+            <li><time class="log-time">12:04:26</time><span class="log-icon" data-kind="draw"></span><p class="log-text">绘制图 1 · 工作链条与价值流向</p></li>
+            <li><time class="log-time">12:04:38</time><span class="log-icon" data-kind="fetch"></span><p class="log-text">读取 mohrss.gov.cn · 事业单位岗位设置管理试行办法</p></li>
+            <li><time class="log-time">12:04:47</time><span class="log-icon" data-kind="write"></span><p class="log-text">撰写 B7 证书与资质，引用 S12</p></li>
+            <li><time class="log-time">12:04:55</time><span class="log-icon" data-kind="draw"></span><p class="log-text">绘制图 2 · 职业成长时间线</p></li>
+            <li><time class="log-time">12:05:02</time><span class="log-icon" data-kind="write"></span><p class="log-text">撰写 B14 差距分析与 90 天行动</p></li>
+            <li><time class="log-time">12:05:10</time><span class="log-icon" data-kind="done"></span><p class="log-text">已装配 31 节 · 18 篇来源，准备成稿</p></li>
+          </ul>
+        </div>
+        <div class="panel source-panel">
+          <div class="panel-head"><span>已获取的来源</span><span class="count" id="sourceCount">8</span></div>
+          <ul class="source-mini" id="sourceStream">
+            <!-- 静态设计样例；app.js 渲染前请先清空此列表 -->
+            <li><span class="src-id">S1</span><span class="src-title">普通高等学校辅导员队伍建设规定（教育部令第 43 号）</span><span class="src-domain">gov.cn</span><time class="src-date">2017-09</time></li>
+            <li><span class="src-id">S3</span><span class="src-title">教育部：全国高校专职辅导员配备情况</span><span class="src-domain">moe.gov.cn</span><time class="src-date">2024-11</time></li>
+            <li><span class="src-id">S5</span><span class="src-title">2026 年高校辅导员招聘公告汇总</span><span class="src-domain">gaoxiaojob.com</span><time class="src-date">2026-11</time></li>
+            <li><span class="src-id">S7</span><span class="src-title">高校辅导员职业发展路径的思考</span><span class="src-domain">zhihu.com</span><time class="src-date">2024-05</time></li>
+            <li><span class="src-id">S9</span><span class="src-title">辅导员的一天：事务、会议与突发事件</span><span class="src-domain">thepaper.cn</span><time class="src-date">2025-03</time></li>
+            <li><span class="src-id">S12</span><span class="src-title">事业单位岗位设置管理试行办法</span><span class="src-domain">mohrss.gov.cn</span><time class="src-date">2023-08</time></li>
+            <li><span class="src-id">S14</span><span class="src-title">关于进一步加强和改进高校辅导员队伍建设的意见</span><span class="src-domain">edu.cn</span><time class="src-date">2025-06</time></li>
+            <li><span class="src-id">S15</span><span class="src-title">高校辅导员职业倦怠与心理健康状况调查</span><span class="src-domain">cnki.net</span><time class="src-date">2025-01</time></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 视图三：报告 ---------- -->
+    <section class="view view-report" id="viewReport" data-view="report" hidden>
+      <div class="report-scroll" id="reportScroll">
+        <article class="report" id="report">
+          <header class="report-head">
+            <p class="eyebrow" id="reportEyebrow">行业研究报告 · 2026</p>
+            <h1 class="report-title" id="reportTitle">高校专职辅导员</h1>
+            <p class="report-sub" id="reportSub">行业认知与职业资格规划 · 面向「本科 + 研究生毕业后进入该岗位」的完整路径</p>
+            <dl class="report-meta" id="reportMeta">
+              <div><dt>生成时间</dt><dd>2026-12-06 12:04</dd></div>
+              <div><dt>数据窗口</dt><dd>2019-06 ~ 2026-11</dd></div>
+              <div><dt>来源</dt><dd>18 篇 · 6 个站点</dd></div>
+              <div><dt>篇幅</dt><dd>31 节 · 约 1.6 万字</dd></div>
+            </dl>
+            <div class="report-actions">
+              <a class="btn bili sm" id="biliBtn" href="https://search.bilibili.com/all"
+                 target="_blank" rel="noopener noreferrer" hidden
+                 title="在 Edge 里打开 B 站，搜这个职业的从业者视频">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <rect x="2.6" y="6" width="14.8" height="10.4" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M6.4 3.2 8.2 6M13.6 3.2 11.8 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                  <circle cx="7.4" cy="10.5" r="1" fill="currentColor"/>
+                  <circle cx="12.6" cy="10.5" r="1" fill="currentColor"/>
+                  <path d="M7.7 13.5h4.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                搜 B 站
+              </a>
+              <button class="btn ghost sm" id="focusBtn" type="button">显示全部 31 节</button>
+              <a class="btn ghost sm" id="exportBtn2" href="#">导出 Markdown</a>
+              <button class="btn ghost sm" id="printBtn" type="button">打印 / 存 PDF</button>
+            </div>
+          </header>
+
+          <!-- 一页速览 -->
+          <section class="verdict" id="verdict">
+            <p class="verdict-label">一页速览</p>
+            <p class="verdict-line" id="verdictLine">这是一个「入口窄、天花板由编制与职级决定、稳定性极高但事务性极强」的岗位；决定成败的不是专业，而是学历层次、政治面貌与在校期间的学工经历。</p>
+            <div class="verdict-cols">
+              <div>
+                <h4>最关键的三件事</h4>
+                <ol class="tight">
+                  <li>尽早进入学工系统做兼职辅导员/助管，攒下可写进简历的带班经历。</li>
+                  <li>确认目标院校层次：部属院校普遍要求硕士 + 党员，省属本科起薪差距明显。</li>
+                  <li>把「心理健康教育」或「就业指导」打造成第二专长，这是晋升与转岗的抓手。</li>
+                </ol>
+              </div>
+              <div>
+                <h4>最需要警惕的三件事</h4>
+                <ul class="tight">
+                  <li>事务性工作占 60% 以上，节假日与突发事件随时待命。</li>
+                  <li>多数学校「非升即走」不适用于辅导员，但职级晋升名额有限。</li>
+                  <li>编制口径差异极大：同岗不同酬，签约前必须确认是否入编。</li>
+                </ul>
+              </div>
+            </div>
+            <p class="verdict-foot">
+              <span class="badge fact">事实 62%</span>
+              <span class="badge guess">推断 31%</span>
+              <span class="badge rumor">传闻 7%</span>
+              <span class="verdict-note">标注见各节正文；「传闻」仅代表从业者口述，未经公开数据证实。</span>
+            </p>
+          </section>
+
+          <!-- 职业族速览：只有大类模式才有 -->
+          <section class="clusters" id="clusters" hidden>
+            <div class="section-head">
+              <h3>这个大类有哪些职业族</h3>
+              <p class="section-note" id="clustersNote">规划阶段拆出的方向；详细对比见 A10、A14 与 B1。</p>
+            </div>
+            <div class="cluster-grid" id="clusterGrid"></div>
+          </section>
+
+          <!-- 30 项验收 -->
+          <section class="checklist" id="checklist">
+            <div class="section-head">
+              <h3>30 项验收清单</h3>
+              <p class="section-note">按框架逐项交付；△ 表示公开数据不足，已在正文中说明。</p>
+            </div>
+            <ul class="check-grid" id="checkGrid">
+              <li class="done"><span>A1</span>行业定义与边界</li>
+              <li class="done"><span>A2</span>产业链与价值分布</li>
+              <li class="done"><span>A3</span>头部院校与格局</li>
+              <li class="done"><span>A4</span>商业模式与钱从哪来</li>
+              <li class="part"><span>A5</span>市场规模与增速</li>
+              <li class="done"><span>A6</span>技术路线与壁垒</li>
+              <li class="done"><span>A7</span>政策监管与准入</li>
+              <li class="done"><span>A8</span>周期位置与趋势</li>
+              <li class="done"><span>A9</span>从业者真实日常</li>
+              <li class="done"><span>A10</span>岗位地图</li>
+              <li class="done"><span>A11</span>薪酬与回报</li>
+              <li class="done"><span>A12</span>职业发展路径</li>
+              <li class="done"><span>A13</span>风险与后悔点</li>
+              <li class="done"><span>A14</span>横向对比</li>
+              <li class="done"><span>A15</span>权威信息源</li>
+              <li class="done"><span>B1</span>目标岗位定位</li>
+              <li class="done"><span>B2</span>能力模型</li>
+              <li class="done"><span>B3</span>学历与专业决策</li>
+              <li class="done"><span>B4</span>院校与地域</li>
+              <li class="part"><span>B5</span>科研与导师</li>
+              <li class="done"><span>B6</span>课程与自学清单</li>
+              <li class="done"><span>B7</span>证书与资质</li>
+              <li class="done"><span>B8</span>实习与实践</li>
+              <li class="done"><span>B9</span>项目与作品集</li>
+              <li class="done"><span>B10</span>竞赛与科研训练</li>
+              <li class="done"><span>B11</span>人脉与信息渠道</li>
+              <li class="done"><span>B12</span>求职策略</li>
+              <li class="done"><span>B13</span>完整时间线</li>
+              <li class="done"><span>B14</span>差距分析与 90 天</li>
+              <li class="done"><span>B15</span>备选方案与退出</li>
+            </ul>
+          </section>
+
+          <!-- 90 天行动清单：可勾选，状态存在浏览器本地 -->
+          <section class="action-plan" id="actionPlan" hidden>
+            <div class="section-head">
+              <h3>90 天行动清单</h3>
+              <p class="section-note">来自 B14 的按周行动表。勾掉做完的，进度会记在这台浏览器里。</p>
+            </div>
+            <div class="action-progress">
+              <div class="action-bar"><i id="actionBar"></i></div>
+              <span class="action-count" id="actionCount">0 / 0</span>
+              <button class="btn ghost sm" id="actionReset" type="button">清空勾选</button>
+            </div>
+            <ol class="action-list" id="actionList"></ol>
+          </section>
+
+          <!-- 正文：JS 渲染章节；这里放示例供设计稿参考 -->
+          <div class="report-body md" id="reportBody">
+            <section class="sec" id="sec-A1">
+              <div class="sec-head">
+                <span class="sec-id">A1</span>
+                <h2>行业定义与边界</h2>
+                <span class="conf" data-conf="fact">较确定</span>
+              </div>
+              <p>高校专职辅导员是高等学校中专门从事学生思想政治教育与日常管理的<strong>专职岗位</strong>，依据教育部《普通高等学校辅导员队伍建设规定》（教育部令第 43 号）设置，按师生比不低于 <b>1:200</b> 配备 <a class="cite" href="#src-S1" title="S1">[S1]</a><a class="cite" href="#src-S3">[S3]</a>。</p>
+              <p>它<em>不包含</em>三类常被混淆的岗位：专业课教师、心理咨询中心的专职咨询师、学生工作部（处）的行政科员。三者在编制、考核与晋升通道上都不同 <a class="cite" href="#src-S5">[S5]</a>。</p>
+              <table>
+                <thead><tr><th>口径</th><th>范围</th><th>关键差异</th></tr></thead>
+                <tbody>
+                  <tr><td>教育部统计口径</td><td>专职辅导员（含副书记）</td><td>纳入思政工作队伍序列</td></tr>
+                  <tr><td>学校人事口径</td><td>辅导员岗 / 管理岗</td><td>决定是否入编、能否评职称</td></tr>
+                </tbody>
+              </table>
+              <p class="sec-sources">本节来源：S1 · S3 · S5</p>
+            </section>
+
+            <section class="sec" id="sec-A2">
+              <div class="sec-head">
+                <span class="sec-id">A2</span>
+                <h2>价值链与产业链结构</h2>
+                <span class="conf" data-conf="guess">有争议</span>
+              </div>
+              <p>高校辅导员处在「政策供给 → 学校人事 → 院系学生工作 → 学生」这条链的末端执行位，<strong>不直接创造收入</strong>，其价值通过学生稳定、就业率与思政考核体现。<a class="cite" href="#src-S7">[S7]</a></p>
+            </section>
+
+            <figure class="diagram" id="fig-chain">
+              <div class="diagram-head">
+                <span class="diagram-tag">图 1</span>
+                <h4>高校辅导员所处的工作链条与价值流向</h4>
+              </div>
+              <div class="mermaid">
+flowchart TB
+  P["政策与编制 · 教育部 / 省教育厅"] --> S["学校人事与学工部"]
+  S --> C["院系党委 / 学工组"]
+  C --> F["专职辅导员"]
+  F --> T["学生日常管理与思政教育"]
+  T -.-> K["考核：稳定 / 就业率 / 获奖"]
+</div>
+              <figcaption>依据 S1、S7 整理。虚线表示考核反馈回路，不代表资金流。</figcaption>
+            </figure>
+
+            <section class="sec" id="sec-A10">
+              <div class="sec-head">
+                <span class="sec-id">A10</span>
+                <h2>岗位地图</h2>
+                <span class="conf" data-conf="fact">较确定</span>
+              </div>
+              <ul>
+                <li><strong>一线专职辅导员</strong>：带班 200–300 人，负责日常管理、心理危机排查、奖助贷、就业指导。</li>
+                <li><strong>院系学工组长 / 团委书记</strong>：3–6 年后常见的中层岗位，需竞聘。</li>
+                <li><strong>心理健康教育专职教师</strong>：需心理学背景与咨询资质，竞争更小。</li>
+              </ul>
+              <blockquote>「一年里最累的是开学前两周和毕业季，其余时间被会议和表格切得很碎。」——某省属高校在职辅导员，2025 年访谈 <a class="cite" href="#src-S9">[S9]</a></blockquote>
+            </section>
+          </div>
+
+          <!-- 待核实点：报告自己承认没查到的数据 -->
+          <section class="gaps" id="gaps" hidden>
+            <div class="section-head">
+              <h3>还没查到的数据</h3>
+              <p class="section-note">这些是检索后仍然缺失的公开信息，报告没有替你编。逐条去核实，比多看十份报告有用。</p>
+            </div>
+            <ul class="gap-list" id="gapList"></ul>
+          </section>
+
+          <!-- 来源附录 -->
+          <section class="sources" id="sources">
+            <div class="section-head">
+              <h3>信息来源</h3>
+              <p class="section-note">全部为公开网页；标注发布日期，未标注者为页面未给出时间。</p>
+            </div>
+            <ol class="source-list" id="sourceList">
+              <li id="src-S1"><span class="sid">S1</span><a href="#" class="src-title">普通高等学校辅导员队伍建设规定（教育部令第 43 号）</a><span class="src-domain">gov.cn</span><time>2017-09-29</time></li>
+              <li id="src-S3"><span class="sid">S3</span><a href="#" class="src-title">教育部：全国高校专职辅导员配备情况</a><span class="src-domain">moe.gov.cn</span><time>2024-11-18</time></li>
+              <li id="src-S5"><span class="sid">S5</span><a href="#" class="src-title">2026 年高校辅导员招聘公告汇总</a><span class="src-domain">gaoxiaojob.com</span><time>2026-11-22</time></li>
+              <li id="src-S7"><span class="sid">S7</span><a href="#" class="src-title">高校辅导员职业发展路径的思考</a><span class="src-domain">zhihu.com</span><time>2024-05-12</time></li>
+              <li id="src-S9"><span class="sid">S9</span><a href="#" class="src-title">辅导员的一天：事务、会议与突发事件</a><span class="src-domain">thepaper.cn</span><time>2025-03-04</time></li>
+            </ol>
+          </section>
+
+          <footer class="report-foot">
+            <p>本报告由「行业罗盘」联网检索并生成，结论不构成求职或投资建议。数据可能随时间变化，请以原始来源为准。</p>
+            <p class="stamp">行业罗盘 · 行业认知与职业资格规划 Agent</p>
+          </footer>
+        </article>
+
+        <!-- 右侧目录 -->
+        <nav class="toc" id="toc" aria-label="报告目录">
+          <div class="toc-inner">
+            <p class="toc-label">目录</p>
+            <ol id="tocList">
+              <li><a href="#verdict" class="active">一页速览</a></li>
+              <li><a href="#checklist">30 项验收</a></li>
+              <li class="toc-part">第一部分 · 行业认知</li>
+              <li><a href="#sec-A1">A1 行业定义与边界</a></li>
+              <li><a href="#sec-A2">A2 价值链与产业链</a></li>
+              <li><a href="#sec-A10">A10 岗位地图</a></li>
+              <li class="toc-part">第二部分 · 资格规划</li>
+              <li><a href="#sources">信息来源</a></li>
+            </ol>
+          </div>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ---------- 视图四：行业地图 ---------- -->
+    <section class="view view-map" id="viewMap" data-view="map" hidden>
+      <div class="map-scroll" id="mapScroll">
+        <header class="map-header">
+          <div class="map-header-text">
+            <p class="eyebrow">人与未来职业 · 顺流而下</p>
+            <h1 class="map-title">我的行业地图<span class="map-title-mark">✦</span></h1>
+            <p class="map-sub">你在河的上游，坐在船头顺流而下。两岸按<strong>行业方向</strong>分成八段：企业用研、考公体制、学校与心理服务…… 每张纸签都是一份已经做完的调研——点一下，看看那条路到底长什么样。</p>
+          </div>
+          <div class="map-stats" id="mapStats"></div>
+        </header>
+
+        <div class="map-toolbar">
+          <span class="map-toolbar-note">按行业方向分段 · 点方向名字只看这一段河岸 · 点纸签或「分析面板」看报告速览</span>
+          <label class="map-search">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13.2 13.2 17 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="search" id="mapSearch" placeholder="找职业 / 找结论" autocomplete="off" aria-label="在地图里搜索职业">
+          </label>
+          <button class="btn ghost sm" id="mapResetBtn" type="button">重置视角</button>
+          <button class="btn ghost sm map-panel-toggle" id="mapPanelToggle" type="button"
+                  aria-controls="mapPanel" aria-expanded="false">分析面板</button>
+        </div>
+
+        <div class="map-layout">
+          <div class="map-canvas-wrap">
+            <div class="map-stage" id="mapStage">
+              <svg class="map-art" id="mapArt" viewBox="0 0 1200 1120" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+              <div class="map-nodes" id="mapNodes"></div>
+              <div class="map-growth" id="mapGrowth"></div>
+              <p class="map-note">河示意图 · 不是地理地图；两岸 = 调研对象所属的行业方向</p>
+            </div>
+          </div>
+          <aside class="map-panel" id="mapPanel" aria-live="polite"></aside>
+          <button class="map-panel-close" id="mapPanelClose" type="button" aria-label="关闭分析面板">×</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ================= 追问抽屉 ================= -->
+<aside class="chat" id="chat" hidden>
+  <header class="chat-head">
+    <div>
+      <strong id="chatTitle">继续追问</strong>
+      <em id="chatContext">基于这份报告与已收集的来源</em>
+    </div>
+    <div class="chat-head-tools">
+      <button class="icon-btn" id="chatClear" type="button" aria-label="清空对话" title="清空对话" hidden>
+        <svg viewBox="0 0 20 20"><path d="M4 6h12M8 6V4h4v2M6 6l.8 9h6.4L14 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" id="chatClose" type="button" aria-label="收起">
+        <svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="chat-log" id="chatLog">
+    <div class="msg bot">
+      <p>报告已生成。你可以接着问：<br>「以我大二、师范心理学的背景，最晚什么时候要找第一份学工实习？」</p>
+    </div>
+  </div>
+  <div class="chat-suggest" id="chatSuggest">
+    <button type="button">我只能做一件事，应该做什么？</button>
+    <button type="button">帮我排未来 90 天的计划</button>
+    <button type="button">哪些证书是真有用的？</button>
+  </div>
+  <form class="chat-form" id="chatForm">
+    <input id="chatInput" type="text" maxlength="1000" placeholder="继续问这份报告…" autocomplete="off">
+    <button class="btn primary sm" id="chatSend" type="submit">发送</button>
+  </form>
+</aside>
+
+<button class="chat-fab" id="chatFab" type="button" hidden>
+  <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 5.5h14v9H9l-4 3v-3H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  <span id="chatFabText">继续追问</span>
+</button>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 删除确认：不用 window.confirm，样式与页面一致 -->
+<div class="modal" id="confirmModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h3 id="confirmTitle">删除这份报告？</h3>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn ghost sm" id="confirmCancel" type="button">取消</button>
+      <button class="btn danger sm" id="confirmOk" type="button">删除</button>
+    </div>
+  </div>
+</div>
+
+<script src="./vendor/mermaid.min.js" defer></script>
+<script>
+  /* 设计预览：加 ?demo=home|run|report 可直接看某个界面（正式交互在 app.js 里） */
+  (function () {
+    var v = new URLSearchParams(location.search).get('demo');
+    if (!v) return;
+    document.body.dataset.demo = v;
+    document.querySelectorAll('.view').forEach(function (el) {
+      el.hidden = el.dataset.view !== v;
+    });
+    var pill = document.getElementById('statusPill');
+    if (pill) {
+      pill.classList.add('ok');
+      var em = pill.querySelector('em');
+      if (em) em.textContent = '演示模式';
+    }
+    if (v === 'report') {
+      document.getElementById('exportBtn').hidden = false;
+      document.getElementById('copyBtn').hidden = false;
+      document.getElementById('chatFab').hidden = false;
+    }
+    if (v === 'run') {
+      document.querySelectorAll('#phaseList .phase').forEach(function (el, i) {
+        if (i < 4) { el.classList.add('done'); el.querySelector('em').textContent = '完成'; }
+      });
+      var running = document.querySelector('#phaseList .phase[data-phase="write"]');
+      if (running) { running.classList.add('active'); running.querySelector('em').textContent = '进行中'; }
+    }
+
+    // 静态预览时把 .mermaid 源码渲染成图，方便看设计效果
+    window.addEventListener('DOMContentLoaded', function () {
+      if (v !== 'report' || !window.mermaid) return;
+      var cs = getComputedStyle(document.documentElement);
+      var tok = function (name, fallback) {
+        var value = (cs.getPropertyValue(name) || '').trim();
+        return value || fallback;
+      };
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'loose',
+        theme: 'base',
+        fontFamily: tok('--font-body', 'system-ui, sans-serif'),
+        themeVariables: {
+          background: tok('--paper', '#F7F3EB'),
+          primaryColor: tok('--diagram-fill', '#F1EBDD'),
+          primaryBorderColor: tok('--diagram-line', '#C7B99B'),
+          primaryTextColor: tok('--ink', '#1C2B24'),
+          secondaryColor: tok('--diagram-fill-2', '#E8EFEA'),
+          tertiaryColor: tok('--paper-2', '#FBF8F1'),
+          lineColor: tok('--diagram-line', '#B9A98B'),
+          textColor: tok('--ink', '#1C2B24'),
+          fontSize: '14px',
+          cScale0: tok('--diagram-fill', '#F1EBDD'),
+          cScale1: tok('--diagram-fill-2', '#E8EFEA'),
+          cScale2: tok('--paper-2', '#FBF8F1'),
+          cScale3: tok('--diagram-fill', '#F1EBDD'),
+          cScale4: tok('--diagram-fill-2', '#E8EFEA'),
+          cScale5: tok('--paper-2', '#FBF8F1'),
+          cScale6: tok('--diagram-fill', '#F1EBDD'),
+          cScale7: tok('--diagram-fill-2', '#E8EFEA'),
+          cScale8: tok('--paper-2', '#FBF8F1'),
+          cScale9: tok('--diagram-fill', '#F1EBDD'),
+          cScale10: tok('--diagram-fill-2', '#E8EFEA'),
+          cScale11: tok('--paper-2', '#FBF8F1')
+        }
+      });
+      document.querySelectorAll('.mermaid').forEach(function (node, i) {
+        mermaid.render('demo-mmd-' + i, node.textContent)
+          .then(function (out) { node.innerHTML = out.svg; node.classList.add('is-rendered'); })
+          .catch(function () { node.classList.add('is-failed'); });
+      });
+    });
+  })();
+</script>
+<script src="./charts.js?v=20261215-5" defer></script>
+<script src="./map.js?v=20261215-5" defer></script>
+<script src="./app.js?v=20261215-5" defer></script>
+
+</body>
+</html>

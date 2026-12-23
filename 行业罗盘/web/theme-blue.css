@@ -1,0 +1,224 @@
+/* ==========================================================================
+   亮蓝冲浪风主题
+   - 整站背景：亮蓝天空 + 海面 + 白色浪花（surf-bg.svg）
+   - 导航、顶栏、首页 hero、报告正文使用白色玻璃/纸张承托，保证暗色正文可读
+   - 不改变各视图的布局与交互，只替换背景层和承托表面
+   ========================================================================== */
+
+body {
+  background: #27B8F2 url("./surf-bg.svg") center center / cover no-repeat fixed;
+}
+
+.app,
+.stage {
+  background: transparent;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+}
+
+/* 缓慢游动的像素鱼：在背景之上、页面之下 */
+.surf-swimmers {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.swimmer {
+  position: absolute;
+  top: var(--y);
+  left: 0;
+  width: var(--w);
+  opacity: 0;
+  animation: fish-swim-right var(--dur) linear var(--delay) infinite;
+  will-change: transform;
+}
+
+.swimmer[data-dir="left"] {
+  animation-name: fish-swim-left;
+}
+
+.swimmer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.swimmer[data-dir="left"] img {
+  transform: scaleX(-1);
+}
+
+@keyframes fish-swim-right {
+  0% { transform: translateX(-180px); opacity: 0; }
+  5%, 95% { opacity: .96; }
+  100% { transform: translateX(calc(100vw + 80px)); opacity: 0; }
+}
+
+@keyframes fish-swim-left {
+  0% { transform: translateX(calc(100vw + 80px)); opacity: 0; }
+  5%, 95% { opacity: .96; }
+  100% { transform: translateX(-180px); opacity: 0; }
+}
+
+/* 左侧目录和顶栏：白色玻璃，透出蓝色背景 */
+.rail {
+  background: rgba(255, 255, 255, .68);
+  border-right-color: rgba(255, 255, 255, .58);
+  box-shadow: 14px 0 46px -36px rgba(0, 54, 106, .55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.topbar {
+  background: rgba(255, 255, 255, .62);
+  border-bottom-color: rgba(255, 255, 255, .58);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* 首页内容放在一块半透明玻璃上，蓝色海浪仍然能从四周透出来 */
+.hero {
+  margin: 28px auto 0;
+  padding: 58px 46px 78px;
+  border: 1px solid rgba(255, 255, 255, .62);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, .46);
+  box-shadow: 0 36px 90px -46px rgba(0, 52, 100, .58);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* 报告正文加一张白色玻璃纸，避免长文直接落在蓝底上 */
+.report {
+  position: relative;
+  isolation: isolate;
+}
+
+.report::before {
+  content: "";
+  position: absolute;
+  inset: 24px -38px 24px;
+  z-index: -1;
+  border: 1px solid rgba(255, 255, 255, .72);
+  border-radius: 28px;
+  background: rgba(255, 253, 248, .9);
+  box-shadow: 0 32px 90px -46px rgba(0, 48, 92, .6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.toc-inner {
+  padding: 26px 16px 34px;
+  border: 1px solid rgba(255, 255, 255, .55);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .58);
+  box-shadow: 0 20px 48px -34px rgba(0, 45, 86, .55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+@media (max-width: 1180px) {
+  .hero { margin-top: 24px; padding: 58px 32px 80px; }
+}
+
+@media (max-width: 640px) {
+  body { background-attachment: scroll; }
+  .hero { margin-top: 16px; padding: 38px 20px 64px; border-radius: 26px; }
+  .report::before { inset: 18px -12px; border-radius: 20px; }
+  .toc-inner { padding: 20px 12px 26px; }
+}
+
+/* ---------- 地图页：恢复「地图 + 右侧分析面板」两栏布局 ---------- */
+/* 地图页使用自己的浅蓝地图天空和纸张质感，不再透出海洋鱼群；其他页面保持海洋风。 */
+body[data-view="map"] .surf-swimmers,
+body[data-demo="map"] .surf-swimmers {
+  display: none;
+}
+
+body[data-view="map"] .rail,
+body[data-demo="map"] .rail {
+  background: var(--paper-2);
+  border-right-color: var(--hairline);
+  box-shadow: 14px 0 46px -38px rgba(0, 54, 106, .28);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 宽屏：地图在左、分析面板常驻在右；窄屏仍沿用原来的抽屉面板。 */
+@media (min-width: 1181px) {
+  .map-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    align-items: start;
+  }
+
+  .map-layout.has-panel {
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 18px;
+  }
+
+  .map-layout:not(.has-panel) .map-panel {
+    display: none;
+  }
+
+  .map-panel {
+    position: sticky;
+    top: 18px;
+    right: auto;
+    width: auto;
+    max-height: calc(100vh - var(--topbar-h) - 44px);
+    display: block;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition: none;
+  }
+
+  .map-panel-close {
+    display: none;
+  }
+
+  .map-panel-toggle {
+    display: inline-flex;
+  }
+}
+
+/* ---------- 统一黑色文字 ---------- */
+:root {
+  --ink: #000000;
+  --ink-soft: #000000;
+  --ink-faint: #000000;
+  --ink-ghost: #000000;
+  --accent: #000000;
+  --accent-deep: #000000;
+  --brass-ink: #000000;
+  --fact: #000000;
+  --uncertain: #000000;
+  --risk: #000000;
+}
+
+/* 地图页有自己的主题变量和手写标题色，也统一收到黑色文字 */
+.view-map {
+  --accent: #000000;
+  --accent-deep: #000000;
+  --brass-ink: #000000;
+}
+
+.view-map .map-title {
+  color: #000000;
+}
+
+@media print {
+  body { background: #FFFFFF; }
+  .surf-swimmers { display: none; }
+  .app, .stage { background: #FFFFFF; }
+  .rail, .topbar, .hero, .toc-inner { background: #FFFFFF; box-shadow: none; backdrop-filter: none; }
+  .report::before { display: none; }
+}

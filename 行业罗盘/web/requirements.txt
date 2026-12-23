@@ -1,0 +1,6 @@
+fastapi>=0.110
+uvicorn>=0.27
+openai>=1.30
+python-dotenv>=1.0
+# 文件上传（/api/upload）需要，缺失时 FastAPI 在启动阶段就会抛 RuntimeError
+python-multipart>=0.0.9
